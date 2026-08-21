@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics</title>
+<meta name="description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta name="author" content="İlter Gökberk Özel">
+<link rel="canonical" href="https://trakyalilter.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230D1012'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%23E3A448'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E3A448'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%235FA6C0'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://trakyalilter.github.io/">
+<meta property="og:title" content="İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics">
+<meta property="og:description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta property="og:image" content="https://trakyalilter.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics">
+<meta name="twitter:description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta name="twitter:image" content="https://trakyalilter.github.io/og.png">
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@600;700;900&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>*{margin:0;padding:0}</style>
+</head>
+<body>
+<style>
+/* ────────────────────────────────────────────────────────────
+   TOKENS — light is the base; dark redefines tokens only.
+   ──────────────────────────────────────────────────────────── */
+:root{
+  --ground:#F3F5F2;
+  --surface:#FFFFFF;
+  --surface-2:#E9ECE7;
+  --ink:#13171A;
+  --ink-2:#3D4549;
+  --ink-3:#5C6468;
+  --line:#D3D8D2;
+  --line-2:#BFC6BE;
+  --accent:#915407;
+  --accent-mark:#C9821F;
+  --accent-soft:rgba(201,130,31,.13);
+  --data:#25647A;
+  --data-mark:#3B8AA6;
+  --ax-x:#C4413A;
+  --ax-y:#3F8A52;
+  --ax-z:#3E6FB0;
+  --board-dark:#1A1E21;
+  --board-light:#FBFCF8;
+  --scope-bg:#E2E6DF;
+  --scope-grid:#D0D5CB;
+  --shadow:0 1px 2px rgba(19,23,26,.05), 0 12px 28px -18px rgba(19,23,26,.30);
+  --rail-w:104px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1012;
+    --surface:#14181B;
+    --surface-2:#1B2125;
+    --ink:#E9ECEA;
+    --ink-2:#BAC2C3;
+    --ink-3:#8B9498;
+    --line:#262D31;
+    --line-2:#333C41;
+    --accent:#E3A448;
+    --accent-mark:#DE9A34;
+    --accent-soft:rgba(222,154,52,.14);
+    --data:#66AEC8;
+    --data-mark:#4E9AB5;
+    --ax-x:#E0645B;
+    --ax-y:#5DB073;
+    --ax-z:#5E90D6;
+    --board-dark:#080A0C;
+    --board-light:#C6CCC3;
+    --scope-bg:#0A0D0F;
+    --scope-grid:#1B2126;
+    --shadow:0 1px 2px rgba(0,0,0,.30), 0 16px 34px -20px rgba(0,0,0,.75);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1012;
+  --surface:#14181B;
+  --surface-2:#1B2125;
+  --ink:#E9ECEA;
+  --ink-2:#BAC2C3;
+  --ink-3:#8B9498;
+  --line:#262D31;
+  --line-2:#333C41;
+  --accent:#E3A448;
+  --accent-mark:#DE9A34;
+  --accent-soft:rgba(222,154,52,.14);
+  --data:#66AEC8;
+  --data-mark:#4E9AB5;
+  --ax-x:#E0645B;
+  --ax-y:#5DB073;
+  --ax-z:#5E90D6;
+  --board-dark:#080A0C;
+  --board-light:#C6CCC3;
+  --scope-bg:#0A0D0F;
+  --scope-grid:#1B2126;
+  --shadow:0 1px 2px rgba(0,0,0,.30), 0 16px 34px -20px rgba(0,0,0,.75);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"Hanken Grotesk","Segoe UI",system-ui,sans-serif;
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%}
+a{color:inherit}
+::selection{background:var(--accent-soft);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent-mark);outline-offset:3px;border-radius:2px}
+
+/* language visibility — set on #page so there is no flash before JS */
+#page[data-lang="en"] .tr{display:none}
+#page[data-lang="tr"] .en{display:none}
+
+/* ── skip link ───────────────────────────────────────────── */
+.skip{
+  position:absolute;left:-9999px;top:0;z-index:60;
+  background:var(--surface);color:var(--ink);border:1px solid var(--accent-mark);
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;
+  padding:10px 16px;border-radius:2px;text-decoration:none;
+}
+.skip:focus{left:12px;top:12px}
+
+/* ── shared type roles ───────────────────────────────────── */
+.mono{font-family:"IBM Plex Mono",ui-monospace,"Cascadia Mono",monospace}
+.eyebrow{
+  font-family:"IBM Plex Mono",ui-monospace,monospace;
+  font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:500;
+}
+h1,h2,h3{font-family:"Chivo","Segoe UI",system-ui,sans-serif;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:900;letter-spacing:-.022em;line-height:1.12}
+h3{font-size:22px;font-weight:700;letter-spacing:-.012em;line-height:1.22}
+.subhead{font-size:15px;font-weight:700;letter-spacing:-.005em}
+p{margin:0}
+
+/* ── page frame ──────────────────────────────────────────── */
+.wrap{max-width:1080px;margin-inline:auto;padding-inline:clamp(20px,5vw,44px)}
+
+/* ── top bar ─────────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:var(--ground);
+  background:color-mix(in srgb, var(--ground) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{display:flex;align-items:center;gap:18px;height:56px}
+.sig{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;
+  color:var(--ink-2);text-decoration:none;
+}
+.sig-mark{
+  width:20px;height:20px;flex:none;border:1.5px solid var(--accent-mark);
+  border-radius:1px;display:grid;place-items:center;
+}
+.sig-mark i{display:block;width:6px;height:6px;background:var(--accent-mark);border-radius:50%}
+.topbar-spacer{flex:1}
+.toplinks{display:flex;gap:16px}
+.toplinks a{
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;
+  color:var(--ink-3);text-decoration:none;padding-block:4px;
+  border-bottom:1px solid transparent;transition:color .18s, border-color .18s;
+}
+.toplinks a:hover{color:var(--ink);border-bottom-color:var(--accent-mark)}
+@media (max-width:640px){.toplinks{display:none}}
+
+.langtog{display:flex;border:1px solid var(--line-2);border-radius:2px;overflow:hidden;flex:none}
+.langtog button{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;
+  padding:5px 10px;background:transparent;color:var(--ink-3);
+  border:0;cursor:pointer;transition:background .18s,color .18s;
+}
+.langtog button:hover{color:var(--ink)}
+.langtog button[aria-pressed="true"]{background:var(--accent-mark);color:#14181B;font-weight:500}
+
+/* ── measurement rail ────────────────────────────────────── */
+.rail{
+  position:fixed;top:50%;transform:translateY(-50%);
+  left:max(24px, calc(50vw - 660px));
+  width:var(--rail-w);z-index:30;display:none;
+}
+.rail::before{
+  content:"";position:absolute;right:0;top:-14px;bottom:-14px;
+  width:1px;background:var(--line-2);
+}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rail a{
+  display:grid;grid-template-columns:1fr 22px;align-items:center;gap:8px;
+  text-decoration:none;padding:7px 0;position:relative;
+}
+.rail .tick{
+  grid-column:2;height:1px;background:var(--line-2);width:11px;justify-self:end;
+  transition:width .22s cubic-bezier(.2,.7,.3,1), background .22s;
+}
+.rail .lbl{
+  grid-column:1;text-align:right;
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);
+  transition:color .22s;
+}
+.rail .num{margin-right:6px}
+.rail a:hover .lbl{color:var(--ink-2)}
+.rail a:hover .tick{width:18px}
+.rail a.on .lbl{color:var(--accent);font-weight:500}
+.rail a.on .num{color:var(--accent-mark)}
+.rail a.on .tick{width:22px;background:var(--accent-mark);height:2px}
+@media (min-width:1400px){.rail{display:block}}
+
+/* ── hero ────────────────────────────────────────────────── */
+.hero{padding-top:clamp(48px,8vw,88px);padding-bottom:clamp(40px,6vw,64px)}
+.hero-grid{display:grid;gap:clamp(32px,5vw,56px);align-items:center}
+@media (min-width:960px){.hero-grid{grid-template-columns:1fr 1fr}}
+
+.hero-copy{display:flex;flex-direction:column;gap:20px;align-items:flex-start}
+.hero-name{
+  font-size:clamp(38px,6.4vw,64px);font-weight:900;letter-spacing:-.038em;line-height:.98;
+}
+.hero-line{
+  font-family:"Chivo",system-ui,sans-serif;font-weight:700;
+  font-size:clamp(19px,2.3vw,25px);line-height:1.26;letter-spacing:-.018em;
+  color:var(--ink);max-width:19ch;
+}
+.hero-line b{color:var(--accent);font-weight:700}
+.hero-sub{color:var(--ink-2);max-width:46ch;font-size:16.5px}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.hero-meta span{display:inline-flex;align-items:center;gap:9px}
+.hero-meta span::before{content:"";width:4px;height:4px;background:var(--line-2);border-radius:50%}
+.hero-meta span:first-child::before{background:var(--accent-mark)}
+
+/* viewport panel */
+.scope{
+  position:relative;border:1px solid var(--line-2);border-radius:3px;
+  background:var(--scope-bg);overflow:hidden;box-shadow:var(--shadow);
+}
+.scope canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+.scope-tag{
+  position:absolute;font-family:"IBM Plex Mono",monospace;font-size:10px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  background:var(--scope-bg);
+  background:color-mix(in srgb, var(--scope-bg) 78%, transparent);
+  padding:3px 7px;border-radius:2px;pointer-events:none;
+}
+.scope-tag.tl{top:9px;left:9px}
+.scope-tag.br{bottom:9px;right:9px}
+.scope-tag em{font-style:normal;color:var(--accent)}
+.scope-corner{position:absolute;width:14px;height:14px;border:1px solid var(--ink-3);opacity:.55;pointer-events:none}
+.scope-corner.a{top:6px;left:6px;border-right:0;border-bottom:0}
+.scope-corner.b{top:6px;right:6px;border-left:0;border-bottom:0}
+.scope-corner.c{bottom:6px;left:6px;border-right:0;border-top:0}
+.scope-corner.d{bottom:6px;right:6px;border-left:0;border-top:0}
+
+/* ── stat strip ──────────────────────────────────────────── */
+.stats{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:grid;gap:0;
+}
+@media (min-width:760px){.stats{grid-template-columns:repeat(3,1fr)}}
+.stat{padding:22px 0;display:flex;flex-direction:column;gap:5px}
+@media (min-width:760px){
+  .stat{padding:26px 30px}
+  .stat + .stat{border-left:1px solid var(--line)}
+  .stat:first-child{padding-left:0}
+}
+@media (max-width:759px){.stat + .stat{border-top:1px solid var(--line)}}
+.stat-fig{
+  font-family:"Chivo",system-ui,sans-serif;font-weight:900;
+  font-size:clamp(28px,4.2vw,36px);letter-spacing:-.03em;line-height:1;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+}
+.stat-fig small{font-size:.52em;font-weight:700;letter-spacing:0;color:var(--ink-3)}
+.stat-cap{color:var(--ink-2);font-size:14.5px;line-height:1.45;max-width:30ch}
+
+/* ── sections ────────────────────────────────────────────── */
+.sec{padding-block:clamp(56px,8vw,92px);border-top:1px solid var(--line)}
+.sec:first-of-type{border-top:0}
+.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:clamp(28px,4vw,42px)}
+.sec-head .eyebrow{display:flex;align-items:center;gap:12px}
+.sec-head .eyebrow::after{content:"";height:1px;flex:1;background:var(--line);max-width:180px}
+.prose{display:flex;flex-direction:column;gap:18px;max-width:64ch;color:var(--ink-2);font-size:17px}
+.prose strong{color:var(--ink);font-weight:600}
+
+/* ── work cards ──────────────────────────────────────────── */
+.cards{display:grid;gap:18px}
+.cards > *{min-width:0}
+@media (min-width:900px){.cards{grid-template-columns:1fr 1fr}}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:3px;
+  padding:clamp(20px,2.4vw,26px);
+  display:flex;flex-direction:column;gap:14px;
+  transition:border-color .2s, transform .2s, box-shadow .2s;
+}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.card-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.card-kind{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--accent);font-weight:500;
+}
+.card-kind.d{color:var(--data)}
+.card-year{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.card-lede{color:var(--ink-2);font-size:15.5px;line-height:1.55}
+.card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.card li{
+  position:relative;padding-left:19px;font-size:14.5px;line-height:1.55;color:var(--ink-2);
+}
+.card li::before{
+  content:"";position:absolute;left:0;top:.62em;width:9px;height:1px;background:var(--accent-mark);
+}
+.card li b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;min-width:0}
+.chip{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;
+  padding:3px 8px;border:1px solid var(--line);border-radius:2px;
+  color:var(--ink-3);background:var(--surface-2);white-space:nowrap;
+}
+.card-links{display:flex;flex-wrap:wrap;gap:14px;padding-top:2px}
+.exlink{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;
+  color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+  border-bottom:1px solid var(--accent-soft);padding-bottom:2px;transition:border-color .18s;
+  overflow-wrap:anywhere;max-width:100%;
+}
+.exlink:hover{border-bottom-color:var(--accent-mark)}
+.exlink svg{width:11px;height:11px;flex:none}
+
+/* the flagship card spans both columns */
+@media (min-width:900px){.card.wide{grid-column:1 / -1}}
+.card.wide .card-body{display:grid;gap:clamp(18px,3vw,32px)}
+.card.wide .card-body > *{min-width:0}
+.card-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:760px){.card.wide .card-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ── toolbox ─────────────────────────────────────────────── */
+.tools{display:grid;gap:0;border-top:1px solid var(--line)}
+.toolrow{
+  display:grid;gap:8px 28px;padding-block:20px;border-bottom:1px solid var(--line);
+  align-items:start;
+}
+@media (min-width:760px){.toolrow{grid-template-columns:180px 1fr}}
+.toolrow h3{color:var(--ink);padding-top:2px}
+.toolrow .chips{margin-top:0;padding-top:0}
+
+/* ── background list ─────────────────────────────────────── */
+.bglist{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line)}
+.bgrow{
+  display:grid;gap:4px 28px;padding-block:20px;border-bottom:1px solid var(--line);
+}
+@media (min-width:700px){.bgrow{grid-template-columns:150px 1fr;align-items:baseline}}
+.bgrow .when{
+  font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;letter-spacing:.03em;
+}
+.bgrow .what{font-weight:600;color:var(--ink);font-size:16.5px}
+.bgrow .where{color:var(--ink-2);font-size:15px}
+
+/* ── contact ─────────────────────────────────────────────── */
+.contact{
+  background:var(--surface);border:1px solid var(--line);border-radius:3px;
+  padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;gap:26px;
+  box-shadow:var(--shadow);
+}
+.contact-line{
+  font-family:"Chivo",system-ui,sans-serif;font-weight:700;letter-spacing:-.018em;
+  font-size:clamp(19px,2.6vw,26px);line-height:1.28;max-width:24ch;
+}
+.contact-grid{display:grid;gap:2px 0;border-top:1px solid var(--line)}
+.crow{
+  display:grid;gap:2px 24px;padding-block:15px;border-bottom:1px solid var(--line);
+  align-items:baseline;
+}
+@media (min-width:640px){.crow{grid-template-columns:110px 1fr}}
+.crow .k{
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.crow a, .crow span.v{
+  font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);
+  text-decoration:none;border-bottom:1px solid var(--line-2);justify-self:start;
+  padding-bottom:2px;transition:border-color .18s,color .18s;word-break:break-word;
+}
+.crow span.v{border-bottom:0}
+.crow a:hover{color:var(--accent);border-bottom-color:var(--accent-mark)}
+
+/* ── footer ──────────────────────────────────────────────── */
+.foot{
+  border-top:1px solid var(--line);padding-block:26px 40px;
+  display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.foot .dot{width:4px;height:4px;border-radius:50%;background:var(--accent-mark)}
+
+/* ── spec panel ──────────────────────────────────────────── */
+.now-grid{display:grid;gap:clamp(28px,4vw,52px);align-items:start}
+@media (min-width:900px){.now-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.spec{
+  border:1px solid var(--line);border-radius:3px;background:var(--surface);
+  padding:6px clamp(18px,2.2vw,24px) 10px;box-shadow:var(--shadow);
+}
+.spec-row{display:grid;gap:2px 20px;padding-block:14px;border-bottom:1px solid var(--line)}
+@media (min-width:420px){.spec-row{grid-template-columns:88px 1fr;align-items:baseline}}
+.spec-row:last-child{border-bottom:0}
+.spec-k{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-3);
+}
+.spec-v{font-size:15px;color:var(--ink);line-height:1.45}
+.spec-v em{font-style:normal;color:var(--accent);font-weight:600}
+
+/* inline spec list inside a card */
+.minispec{display:flex;flex-direction:column;gap:9px;padding-top:2px}
+.minispec div{
+  display:grid;gap:2px 14px;font-size:14px;color:var(--ink-2);line-height:1.45;min-width:0;
+}
+@media (min-width:420px){.minispec div{grid-template-columns:66px 1fr;align-items:baseline}}
+.minispec b{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--ink-3);font-weight:400;
+}
+.sec-note{
+  font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;
+  color:var(--ink-3);
+}
+
+/* ── print ───────────────────────────────────────────────── */
+@media print{
+  :root{
+    --ground:#fff;--surface:#fff;--surface-2:#fff;--scope-bg:#fff;
+    --ink:#000;--ink-2:#222;--ink-3:#555;--line:#ccc;--line-2:#999;
+    --accent:#7a4505;--accent-mark:#7a4505;--shadow:none;
+  }
+  .topbar,.rail,.scope,.skip{display:none}
+  .rise{opacity:1 !important;transform:none !important}
+  .sec{break-inside:auto;padding-block:18px}
+  .card,.contact,.spec{break-inside:avoid;box-shadow:none;border:1px solid #ccc}
+  .cards{grid-template-columns:1fr}
+  a{text-decoration:none}
+  .exlink::after{content:" (" attr(href) ")";font-size:9px;color:#666}
+  body{font-size:11pt}
+}
+
+/* ── entrance ────────────────────────────────────────────── */
+.rise{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.3,1)}
+.rise.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){
+  .rise{opacity:1;transform:none;transition:none}
+  .rail .tick{transition:none}
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+
+<noscript><style>.rise{opacity:1 !important;transform:none !important}.scope{display:none}</style></noscript>
+
+<div id="page" data-lang="en">
+
+  <a class="skip" href="#now"><span class="en">Skip to content</span><span class="tr">İçeriğe geç</span></a>
+
+
+  <!-- ══ TOP BAR ══════════════════════════════════════════ -->
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="sig" href="#top"><span class="sig-mark"><i></i></span>İGÖ</a>
+      <div class="topbar-spacer"></div>
+      <nav class="toplinks">
+        <a href="mailto:ilter.gokberk@gmail.com">EMAIL</a>
+        <a href="https://www.linkedin.com/in/ilterstellar" target="_blank" rel="noopener">LINKEDIN</a>
+        <a href="https://github.com/trakyalilter" target="_blank" rel="noopener">GITHUB</a>
+      </nav>
+      <div class="langtog" role="group" aria-label="Language / Dil">
+        <button type="button" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" data-set="tr" aria-pressed="false">TR</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══ RAIL ═════════════════════════════════════════════ -->
+  <nav class="rail" aria-label="Sections">
+    <ol>
+      <li><a href="#now"><span class="lbl"><span class="num">01</span><span class="en">Now</span><span class="tr">Şu an</span></span><span class="tick"></span></a></li>
+      <li><a href="#work"><span class="lbl"><span class="num">02</span><span class="en">Work</span><span class="tr">İşler</span></span><span class="tick"></span></a></li>
+      <li><a href="#projects"><span class="lbl"><span class="num">03</span><span class="en">Projects</span><span class="tr">Projeler</span></span><span class="tick"></span></a></li>
+      <li><a href="#toolbox"><span class="lbl"><span class="num">04</span><span class="en">Toolbox</span><span class="tr">Araçlar</span></span><span class="tick"></span></a></li>
+      <li><a href="#background"><span class="lbl"><span class="num">05</span><span class="en">Background</span><span class="tr">Geçmiş</span></span><span class="tick"></span></a></li>
+      <li><a href="#contact"><span class="lbl"><span class="num">06</span><span class="en">Contact</span><span class="tr">İletişim</span></span><span class="tick"></span></a></li>
+    </ol>
+  </nav>
+
+  <main id="top">
+
+    <!-- ══ HERO ═══════════════════════════════════════════ -->
+    <section class="hero wrap">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow en">R&amp;D Engineer — Machine Vision &amp; Robotics</p>
+          <p class="eyebrow tr">Ar-Ge Mühendisi — Makine Görüşü &amp; Robotik</p>
+
+          <h1 class="hero-name">İlter Gökberk<br>Özel</h1>
+
+          <p class="hero-line en">I tell machines <b>exactly</b> where things are.</p>
+          <p class="hero-line tr">Makinelere nesnenin <b>tam olarak</b> nerede olduğunu söylüyorum.</p>
+
+          <p class="hero-sub en">Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — written in Python, OpenCV and C#/.NET, and measured in millimetres.</p>
+          <p class="hero-sub tr">CNC hatları ve otonom mobil robotlar için kamera kalibrasyonu, poz kestirimi ve operatör yazılımı — Python, OpenCV ve C#/.NET ile yazılıyor, milimetreyle ölçülüyor.</p>
+
+          <p class="hero-meta">
+            <span>Çatalca, İstanbul</span>
+            <span>CNC İleri Teknoloji</span>
+            <span class="en">2022 → present</span><span class="tr">2022 → bugün</span>
+          </p>
+        </div>
+
+        <figure class="scope" style="margin:0">
+          <canvas id="board" width="800" height="600" role="img"
+            aria-label="Illustration of a ChArUco calibration board with detected corners and an estimated pose axis triad."></canvas>
+          <span class="scope-tag tl mono">CAM_01 · CHARUCO 8×6</span>
+          <span class="scope-tag br mono"><span class="en">POSE</span><span class="tr">POZ</span> · <em>SOLVEPNP_IPPE</em></span>
+          <span class="scope-corner a"></span><span class="scope-corner b"></span>
+          <span class="scope-corner c"></span><span class="scope-corner d"></span>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ══ STATS ══════════════════════════════════════════ -->
+    <div class="wrap">
+      <div class="stats rise">
+        <div class="stat">
+          <span class="stat-fig">&lt; 1 <small>mm</small></span>
+          <span class="stat-cap en">AMR docking accuracy after calibration — down from roughly 10&nbsp;mm.</span>
+          <span class="stat-cap tr">Kalibrasyon sonrası OMR yanaşma hassasiyeti — yaklaşık 10&nbsp;mm'den indirildi.</span>
+        </div>
+        <div class="stat">
+          <span class="stat-fig">4 × 4</span>
+          <span class="stat-cap en">Tool pallets and slots under continuous inspection by four cameras.</span>
+          <span class="stat-cap tr">Dört kamerayla sürekli denetlenen takım paleti ve yuvası.</span>
+        </div>
+        <div class="stat">
+          <span class="stat-fig">2026</span>
+          <span class="stat-cap en">Horizon Idle demo shipped on Steam — built solo, in Godot.</span>
+          <span class="stat-cap tr">Horizon Idle demosu Steam'de yayında — tek başıma, Godot ile.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 01 NOW ═════════════════════════════════════════ -->
+    <section class="sec wrap" id="now">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>01 — </span><span class="en">Now</span><span class="tr">Şu an</span></p>
+        <h2 class="en">The vision layer between a camera and a machine</h2>
+        <h2 class="tr">Kamerayla makine arasındaki görüş katmanı</h2>
+      </div>
+      <div class="now-grid rise">
+      <div class="prose">
+        <p class="en">I'm an R&amp;D engineer at <strong>CNC İleri Teknoloji</strong>, where I build the software that sits between what a camera sees and what a machine does: calibration rigs that tell an autonomous robot how far off it just docked, inspection systems that catch a mis-loaded tool before it reaches the spindle, and the operator HMI that makes all of it usable on the shop floor.</p>
+        <p class="tr">CNC İleri Teknoloji'de <strong>Ar-Ge mühendisiyim</strong>; kameranın gördüğüyle makinenin yaptığı arasındaki yazılımı kuruyorum: otonom bir robotun istasyona ne kadar sapmayla yanaştığını söyleyen kalibrasyon düzenekleri, yanlış yüklenmiş bir takımı fener miline varmadan yakalayan muayene sistemleri ve bunların hepsini sahada kullanılabilir kılan operatör arayüzü.</p>
+
+        <p class="en">My degree is in mechanical engineering, and that turns out to be the useful half — I can read the fixture, the tolerance and the machine protocol first, then write the Python or C# that closes the loop. Away from work I ship a game, which keeps me honest about systems that have to run for years with nobody watching.</p>
+        <p class="tr">Diplomam makine mühendisliği ve işin işe yarayan yarısı tam olarak orası: önce fikstürü, toleransı ve makine protokolünü okuyabiliyorum, sonra döngüyü kapatan Python ya da C# kodunu yazıyorum. İş dışında bir oyun yayınlıyorum; bu da yıllarca kimse başında değilken çalışması gereken sistemler konusunda beni dürüst tutuyor.</p>
+      </div>
+
+      <aside class="spec">
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Role</span><span class="tr">Görev</span></span>
+          <span class="spec-v en">R&amp;D Engineer, machine vision &amp; robotics</span>
+          <span class="spec-v tr">Ar-Ge Mühendisi, makine görüşü &amp; robotik</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Since</span><span class="tr">Başlangıç</span></span>
+          <span class="spec-v">2022 <span class="en">at CNC İleri Teknoloji</span><span class="tr">— CNC İleri Teknoloji</span></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Degree</span><span class="tr">Eğitim</span></span>
+          <span class="spec-v en">B.Sc. Mechanical Engineering, Istanbul University</span>
+          <span class="spec-v tr">Makine Mühendisliği lisans, İstanbul Üniversitesi</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Writes</span><span class="tr">Yazdığı</span></span>
+          <span class="spec-v">Python · C# / .NET · C++ · GDScript</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Talks to</span><span class="tr">Konuştuğu</span></span>
+          <span class="spec-v">OPC UA · MQTT · TCP/IP · FANUC · Brother</span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-k"><span class="en">Open to</span><span class="tr">Açık</span></span>
+          <span class="spec-v en"><em>Machine vision, robot integration and the software between them</em></span>
+          <span class="spec-v tr"><em>Makine görüşü, robot entegrasyonu ve ikisinin arasındaki yazılım</em></span>
+        </div>
+      </aside>
+      </div>
+    </section>
+
+    <!-- ══ 02 WORK ════════════════════════════════════════ -->
+    <section class="sec wrap" id="work">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>02 — </span><span class="en">Selected work</span><span class="tr">Seçilmiş işler</span></p>
+        <h2 class="en">Systems running on the shop floor</h2>
+        <h2 class="tr">Sahada çalışan sistemler</h2>
+        <p class="sec-note en">Built at CNC İleri Teknoloji, 2022 → present. Described by capability — the systems and their internal names belong to the company.</p>
+        <p class="sec-note tr">CNC İleri Teknoloji'de geliştirildi, 2022 → bugün. Yaptığı işle anlatıldı — sistemler ve iç adları şirkete ait.</p>
+      </div>
+
+      <div class="cards">
+
+        <article class="card wide rise">
+          <div class="card-top">
+            <span class="card-kind"><span class="en">Calibration</span><span class="tr">Kalibrasyon</span></span>
+          </div>
+          <h3 class="en">AMR docking calibration</h3>
+          <h3 class="tr">OMR yanaşma kalibrasyonu</h3>
+          <div class="card-body">
+            <div class="card-col">
+              <p class="card-lede en">A ChArUco-based machine-vision calibration system that corrects how an autonomous mobile robot docks at its tool-handling stations. Approach and angular misalignment went from roughly 10&nbsp;mm to <b>under 1&nbsp;mm</b>.</p>
+              <p class="card-lede tr">Otonom mobil robotun takım istasyonlarına yanaşmasını düzelten, ChArUco tabanlı bir makine görüşü kalibrasyon sistemi. Yanaşma ve açısal sapma yaklaşık 10&nbsp;mm'den <b>1&nbsp;mm'nin altına</b> indi.</p>
+              <div class="minispec">
+                <div><b><span class="en">Shipped as</span><span class="tr">Teslim</span></b><span class="en">PyQt5 desktop app, packaged with PyInstaller</span><span class="tr">PyQt5 masaüstü uygulaması, PyInstaller ile paketlendi</span></div>
+                <div><b><span class="en">Camera</span><span class="tr">Kamera</span></b><span class="en">Industrial GigE camera, driven through its vendor SDK</span><span class="tr">Endüstriyel GigE kamera, üretici SDK'sı üzerinden</span></div>
+                <div><b><span class="en">Talks to</span><span class="tr">Bağlantı</span></b><span>OPC UA · MQTT · SQLite</span></div>
+              </div>
+            </div>
+            <ul>
+              <li class="en"><b>Dual-candidate SolvePnP (IPPE)</b> selection with temporal-consistency checks, to resolve the fronto-parallel ambiguity that every planar target carries.</li>
+              <li class="tr"><b>Çift adaylı SolvePnP (IPPE)</b> seçimi ve zamansal tutarlılık kontrolleri ile her düzlemsel hedefin taşıdığı fronto-paralel belirsizliğin çözülmesi.</li>
+              <li class="en">Calibration and pose data pushed to PLCs and station controllers in real time over <b>OPC UA</b> and <b>MQTT</b>.</li>
+              <li class="tr">Kalibrasyon ve poz verisinin <b>OPC UA</b> ve <b>MQTT</b> üzerinden PLC'lere ve istasyon kontrolcülerine gerçek zamanlı aktarımı.</li>
+              <li class="en">Diagnosed <b>intrinsic drift</b> caused by focus changes on a 12&nbsp;mm lens — so the calibration holds over months, not days.</li>
+              <li class="tr">12&nbsp;mm lenste odak değişiminden kaynaklanan <b>iç parametre kaymasının</b> teşhisi — kalibrasyon günlerce değil, aylarca geçerli kalıyor.</li>
+            </ul>
+          </div>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">OpenCV</span><span class="chip">NumPy</span>
+            <span class="chip">PyQt5</span><span class="chip">ChArUco</span>
+            <span class="chip">OPC UA</span><span class="chip">MQTT</span>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card-top">
+            <span class="card-kind"><span class="en">Inspection</span><span class="tr">Muayene</span></span>
+          </div>
+          <h3 class="en">Multi-camera tool inspection</h3>
+          <h3 class="tr">Çoklu kamera takım muayenesi</h3>
+          <p class="card-lede en">Four cameras watching four tool pallets, four slots each — verifying that every tool is present and loaded the right way round before the line moves on.</p>
+          <p class="card-lede tr">Dört kamera, dört takım paletini ve her palette dört yuvayı izliyor — hat ilerlemeden önce her takımın yerinde ve doğru yönde yüklendiğini doğruluyor.</p>
+          <ul>
+            <li class="en"><b>ROI-based line detection and OCR</b> to confirm both tool presence and loading orientation.</li>
+            <li class="tr">Takımın varlığını ve yükleme yönünü doğrulamak için <b>ROI tabanlı çizgi tespiti ve OCR</b>.</li>
+            <li class="en">Acts as a <b>vision server</b> for the robot: OPC UA registers carry a bitwise handshake — two bits per camera in, four result bits per camera back, one bit per inspected zone, so the robot learns exactly <i>which</i> feature failed.</li>
+            <li class="tr">Robot için bir <b>görüş sunucusu</b> gibi çalışıyor: OPC UA register'ları bit düzeyinde el sıkışma taşıyor — kamera başına iki bit giriş, dört bit sonuç; her bit bir muayene bölgesi, böylece robot <i>hangi</i> özelliğin hatalı olduğunu tam olarak biliyor.</li>
+            <li class="en">Tool-presence detection rebuilt on <b>local contrast normalization</b> and per-row peak prominence, replacing an SSIM/histogram approach that kept giving way under changing shop light.</li>
+            <li class="tr">Takım varlığı tespiti, değişen atölye ışığında sürekli yanılan SSIM/histogram yaklaşımı yerine <b>yerel kontrast normalizasyonu</b> ve satır bazlı tepe belirginliği üzerine yeniden kuruldu.</li>
+            <li class="en">Catches the operator mis-load that would otherwise halt the line or destroy tooling.</li>
+            <li class="tr">Aksi halde hattı durduracak veya takımı hurdaya çıkaracak operatör hatasını yakalıyor.</li>
+          </ul>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">OpenCV</span><span class="chip">OCR</span>
+            <span class="chip en">Multi-camera</span><span class="chip tr">Çoklu kamera</span>
+            <span class="chip">OPC UA</span><span class="chip">FANUC</span>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card-top">
+            <span class="card-kind"><span class="en">Orientation</span><span class="tr">Yön tespiti</span></span>
+          </div>
+          <h3 class="en">Part orientation check</h3>
+          <h3 class="tr">Parça yön kontrolü</h3>
+          <p class="card-lede en">A single-camera station that answers one question fast: is this part rotated the way it should be? Absolute notch-angle detection, plus a rotation delta against a saved reference.</p>
+          <p class="card-lede tr">Tek kameralı bir istasyon, tek bir soruyu hızlıca yanıtlıyor: bu parça doğru açıda mı? Mutlak çentik açısı tespiti ve kayıtlı referansa göre dönüş farkı.</p>
+          <ul>
+            <li class="en">Rotation delta by <b>phase correlation</b>, reported as a PASS / CHECK / FAIL verdict with a confidence value — not a bare boolean.</li>
+            <li class="tr">Dönüş farkı <b>faz korelasyonuyla</b> ölçülüyor ve çıplak bir doğru/yanlış yerine güven değeriyle birlikte GEÇTİ / KONTROL / KALDI olarak raporlanıyor.</li>
+            <li class="en"><b>FANUC integration over OPC UA</b>: the robot triggers capture from a register and reads the result back as a Position Register.</li>
+            <li class="tr"><b>OPC UA üzerinden FANUC entegrasyonu</b>: robot bir register'dan görüntü almayı tetikliyor, sonucu Position Register olarak geri okuyor.</li>
+            <li class="en">Detection profiles are <b>switchable at runtime</b>, so a new part family is a preset rather than a rebuild.</li>
+            <li class="tr">Tespit profilleri <b>çalışma anında değiştirilebiliyor</b>; yeni bir parça ailesi yeniden derleme değil, bir hazır ayar.</li>
+          </ul>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">OpenCV</span><span class="chip">PyQt5</span>
+            <span class="chip">OPC UA</span><span class="chip">FANUC</span><span class="chip">GigE</span>
+          </div>
+        </article>
+
+        <article class="card wide rise">
+          <div class="card-top">
+            <span class="card-kind"><span class="en">Operator software</span><span class="tr">Operatör yazılımı</span></span>
+          </div>
+          <h3 class="en">Operator HMI</h3>
+          <h3 class="tr">Operatör arayüzü (HMI)</h3>
+          <div class="card-body">
+            <div class="card-col">
+              <p class="card-lede en">The Windows software the operators actually use: define the tooling for an operation, load and unload parts, and watch the process run in real time.</p>
+              <p class="card-lede tr">Operatörlerin gerçekten kullandığı Windows yazılımı: bir operasyonun takımını tanımla, parçayı yükle-boşalt ve süreci gerçek zamanlı izle.</p>
+              <div class="minispec">
+                <div><b><span class="en">Built in</span><span class="tr">Geliştirme</span></b><span>C# / .NET · WPF · Visual Studio</span></div>
+                <div><b><span class="en">Users</span><span class="tr">Kullanıcı</span></b><span class="en">Shop-floor operators, on the machine</span><span class="tr">Saha operatörleri, makine başında</span></div>
+                <div><b><span class="en">Speaks</span><span class="tr">Protokol</span></b><span>OPC · TCP/IP · FANUC · Brother</span></div>
+              </div>
+            </div>
+            <ul>
+            <li class="en">Built in <b>C# / .NET</b> with Visual Studio — tool and part definition workflows, live process monitoring.</li>
+            <li class="tr"><b>C# / .NET</b> ile Visual Studio'da geliştirildi — takım ve parça tanımlama akışları, canlı süreç izleme.</li>
+            <li class="en">Talks to equipment over <b>OPC, TCP/IP</b> and <b>FANUC</b> and <b>Brother</b> machine protocols.</li>
+            <li class="tr">Ekipmanla <b>OPC, TCP/IP</b> ve <b>FANUC</b> ile <b>Brother</b> makine protokolleri üzerinden haberleşiyor.</li>
+            <li class="en"><b>FANUC robot programming</b> and integration for the automated station workflows around it.</li>
+            <li class="tr">Etrafındaki otomatik istasyon akışları için <b>FANUC robot programlama</b> ve entegrasyon.</li>
+            </ul>
+          </div>
+          <div class="chips">
+            <span class="chip">C#</span><span class="chip">.NET</span><span class="chip">WPF</span>
+            <span class="chip">OPC UA</span><span class="chip">TCP/IP</span><span class="chip">Brother</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ══ 03 PROJECTS ════════════════════════════════════ -->
+    <section class="sec wrap" id="projects">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>03 — </span><span class="en">Own projects</span><span class="tr">Kendi projelerim</span></p>
+        <h2 class="en">Things I build after hours</h2>
+        <h2 class="tr">Mesai dışında yaptıklarım</h2>
+      </div>
+
+      <div class="cards">
+
+        <article class="card wide rise">
+          <div class="card-top">
+            <span class="card-kind d"><span class="en">Game — shipped on Steam</span><span class="tr">Oyun — Steam'de yayında</span></span>
+          </div>
+          <h3>Horizon Idle</h3>
+          <div class="card-body">
+            <div class="card-col">
+              <p class="card-lede en">A space-themed skilling and crafting idle RPG, built solo in Godot. The free demo went live on Steam in <b>August 2026</b>; the full game is heading into Early Access.</p>
+              <p class="card-lede tr">Godot ile tek başıma geliştirdiğim, uzay temalı bir yetenek ve üretim idle RPG'si. Ücretsiz demo <b>Ağustos 2026</b>'da Steam'de yayınlandı; tam sürüm Erken Erişime hazırlanıyor.</p>
+              <div class="minispec">
+                <div><b><span class="en">Engine</span><span class="tr">Motor</span></b><span>Godot 4.5 · GDScript</span></div>
+                <div><b><span class="en">Scope</span><span class="tr">Kapsam</span></b><span class="en">Solo — design, code, balance, store</span><span class="tr">Tek kişi — tasarım, kod, denge, mağaza</span></div>
+                <div><b><span class="en">Status</span><span class="tr">Durum</span></b><span class="en">Demo live · Early Access next · Android build in progress</span><span class="tr">Demo yayında · sırada Erken Erişim · Android sürümü yolda</span></div>
+              </div>
+              <div class="card-links">
+                <a class="exlink" href="https://store.steampowered.com/app/4952280/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1h8v8M11 1L1.5 10.5"/></svg>
+                  <span class="en">Free demo</span><span class="tr">Ücretsiz demo</span>
+                </a>
+                <a class="exlink" href="https://store.steampowered.com/app/4847230/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1h8v8M11 1L1.5 10.5"/></svg>
+                  <span class="en">Store page</span><span class="tr">Mağaza sayfası</span>
+                </a>
+                <a class="exlink" href="https://github.com/trakyalilter/TestMobileGame" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1h8v8M11 1L1.5 10.5"/></svg>
+                  <span class="en">Mobile build</span><span class="tr">Mobil sürüm</span>
+                </a>
+              </div>
+            </div>
+            <ul>
+              <li class="en">One <b>active task</b> in the foreground while infrastructure and contracts accrue behind it — a skilling idle in the Melvor lineage, not a clicker.</li>
+              <li class="tr">Önde tek bir <b>aktif görev</b>, arkada sürekli üreten tesisler ve sözleşmeler — Melvor soyundan bir yetenek idle'ı, tıklama oyunu değil.</li>
+              <li class="en">Crafting economy built on <b>real periodic-table elements</b>, a Warp Core prestige, and offline progression.</li>
+              <li class="tr">Gerçek <b>periyodik tablo elementleri</b> üzerine kurulu üretim ekonomisi, Warp Core prestij döngüsü ve çevrimdışı ilerleme.</li>
+              <li class="en">Saves are <b>versioned and atomic</b> — written to a temp file and renamed, with a backup — because idle saves have to survive years of updates.</li>
+              <li class="tr">Kayıtlar <b>sürümlü ve atomik</b> — geçici dosyaya yazılıp yeniden adlandırılıyor, yedeği tutuluyor — çünkü idle kayıtları yıllarca güncellemeye dayanmak zorunda.</li>
+              <li class="en">Balance is checked by a <b>headless simulation harness</b>: probes and guard scripts that fail the build when the mission chain sends a player into a fight it never gave them the gear for.</li>
+              <li class="tr">Denge, <b>başsız bir simülasyon düzeneğiyle</b> denetleniyor: görev zinciri oyuncuyu ekipmanını hiç vermediği bir savaşa soktuğunda derlemeyi düşüren sondalar ve koruma betikleri.</li>
+              <li class="en">A <b>portrait mobile build</b> rebuilds the same loop for phones — bottom tab shell, programmatic responsive UI, autosave every 15 seconds.</li>
+              <li class="tr"><b>Dikey mobil sürüm</b> aynı döngüyü telefon için yeniden kuruyor — alt sekme kabuğu, programatik responsive arayüz, 15 saniyede bir otomatik kayıt.</li>
+            </ul>
+          </div>
+          <div class="chips">
+            <span class="chip">Godot 4.5</span><span class="chip">GDScript</span><span class="chip">Python</span>
+            <span class="chip en">Game design</span><span class="chip tr">Oyun tasarımı</span>
+            <span class="chip">Steam</span><span class="chip">Android</span>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card-top">
+            <span class="card-kind d"><span class="en">Game — Android</span><span class="tr">Oyun — Android</span></span>
+            <span class="card-year">Godot 4.5</span>
+          </div>
+          <h3>Room Designer 3D</h3>
+          <p class="card-lede en">An interior-design game for Android where the brief is a problem, not a shopping list: clients ask for "seating for four" or "somewhere to put things away", and you solve it from a 167-piece catalogue.</p>
+          <p class="card-lede tr">Android için bir iç mekân tasarım oyunu; brief bir alışveriş listesi değil, bir problem: müşteri "dört kişilik oturma" ya da "eşyaları koyacak bir yer" istiyor, sen 167 parçalık katalogdan çözüyorsun.</p>
+          <ul>
+            <li class="en">A <b>six-star verdict</b> scores overlap, wall placement, colour harmony, floor coverage, style cohesion and budget — live, while you arrange.</li>
+            <li class="tr"><b>Altı yıldızlı değerlendirme</b> çakışmayı, duvar yerleşimini, renk uyumunu, zemin doluluğunu, stil bütünlüğünü ve bütçeyi puanlıyor — sen dizerken, canlı.</li>
+            <li class="en">Everything is <b>generated at runtime</b>: furniture from chamfered primitives, a city of 500+ moving objects on MultiMeshes, and all 17 sound cues synthesised from oscillators. No art files.</li>
+            <li class="tr">Her şey <b>çalışma anında üretiliyor</b>: mobilyalar pahlanmış ilkel şekillerden, 500+ hareketli nesneli şehir MultiMesh ile, 17 ses efektinin tamamı osilatörlerden sentezleniyor. Hiç sanat dosyası yok.</li>
+          </ul>
+          <div class="card-links">
+            <a class="exlink" href="https://github.com/trakyalilter/three_d_design" target="_blank" rel="noopener">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1h8v8M11 1L1.5 10.5"/></svg>
+              github.com/trakyalilter/three_d_design
+            </a>
+          </div>
+          <div class="chips">
+            <span class="chip">Godot 4.5</span><span class="chip">GDScript</span><span class="chip">Android</span>
+            <span class="chip en">Procedural</span><span class="chip tr">Prosedürel</span>
+          </div>
+        </article>
+
+        <article class="card rise">
+          <div class="card-top">
+            <span class="card-kind d"><span class="en">Robotics</span><span class="tr">Robotik</span></span>
+            <span class="card-year">ROS 2</span>
+          </div>
+          <h3 class="en">Moon Rover Simulation</h3>
+          <h3 class="tr">Ay Gezgini Simülasyonu</h3>
+          <p class="card-lede en">A four-wheeled rover navigating lunar terrain on its own — 360° lidar, SLAM mapping and Nav2 planning, in low gravity and craters.</p>
+          <p class="card-lede tr">Ay yüzeyinde kendi başına yol bulan dört tekerlekli bir gezgin — 360° lidar, SLAM haritalama ve Nav2 planlama; düşük yerçekimi ve kraterlerle.</p>
+          <ul>
+            <li class="en">Set a 2D goal pose in RViz2 and the rover plans and drives there autonomously.</li>
+            <li class="tr">RViz2'de 2B hedef verildiğinde gezgin rotayı kendisi planlayıp sürüyor.</li>
+            <li class="en">Packaged as a <b>Docker image with browser VNC</b> — the whole stack runs without a local ROS install.</li>
+            <li class="tr"><b>Tarayıcı VNC'li bir Docker imajı</b> olarak paketlendi — yerel ROS kurulumu olmadan tüm yığın çalışıyor.</li>
+          </ul>
+          <div class="card-links">
+            <a class="exlink" href="https://github.com/trakyalilter/ros" target="_blank" rel="noopener">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 1h8v8M11 1L1.5 10.5"/></svg>
+              github.com/trakyalilter/ros
+            </a>
+          </div>
+          <div class="chips">
+            <span class="chip">ROS 2</span><span class="chip">Nav2</span><span class="chip">SLAM</span>
+            <span class="chip">Lidar</span><span class="chip">Docker</span>
+          </div>
+        </article>
+
+        <article class="card wide rise">
+          <div class="card-top">
+            <span class="card-kind d"><span class="en">R&amp;D — in progress</span><span class="tr">Ar-Ge — devam ediyor</span></span>
+          </div>
+          <h3 class="en">Bin picking &amp; 6-DoF pose</h3>
+          <h3 class="tr">Kutudan toplama &amp; 6-DoF poz</h3>
+          <div class="card-body">
+            <div class="card-col">
+              <p class="card-lede en">The next step after "is the part there?" — <b>where exactly is it, in six degrees of freedom, and can the gripper reach it?</b> A digital twin of the part drives both the training data and the grasp plan.</p>
+              <p class="card-lede tr">"Parça orada mı?" sorusunun bir sonraki adımı — <b>tam olarak nerede, altı serbestlik derecesinde, ve tutucu ona ulaşabilir mi?</b> Parçanın dijital ikizi hem eğitim verisini hem de kavrama planını besliyor.</p>
+              <div class="minispec">
+                <div><b><span class="en">Twin</span><span class="tr">İkiz</span></b><span class="en">Blender scene of the real part, rendered headless</span><span class="tr">Gerçek parçanın Blender sahnesi, başsız render</span></div>
+                <div><b><span class="en">Output</span><span class="tr">Çıktı</span></b><span class="en">Grasp poses in FANUC XYZWPR, ready to run</span><span class="tr">FANUC XYZWPR formatında kavrama pozları</span></div>
+                <div><b><span class="en">Tooling</span><span class="tr">Araç</span></b><span class="en">A packaged desktop app for dataset prep and training runs</span><span class="tr">Veri seti hazırlama ve eğitim koşuları için paketlenmiş bir masaüstü uygulaması</span></div>
+              </div>
+            </div>
+            <ul>
+              <li class="en"><b>Synthetic LINEMOD-format dataset generation</b> in Blender for YOLOv5-6D-Pose — verified label layout down to the intrinsics column order, because writing the principal point one slot early silently corrupts every intrinsic the network is given.</li>
+              <li class="tr">YOLOv5-6D-Pose için Blender'da <b>sentetik LINEMOD formatında veri seti üretimi</b> — etiket düzeni iç parametre sütun sırasına kadar doğrulandı; çünkü asal noktayı bir sütun erken yazmak ağa verilen her iç parametreyi sessizce bozuyor.</li>
+              <li class="en">A <b>three-finger internal grip</b> planned against the part's real geometry — bore centre, approach and retreat along the part axis, gripper envelope and workspace limits all checked before a pose is emitted.</li>
+              <li class="tr">Parçanın gerçek geometrisine göre planlanan <b>üç parmaklı iç kavrama</b> — delik merkezi, parça ekseni boyunca yaklaşma ve geri çekilme, tutucu zarfı ve çalışma alanı sınırları poz üretilmeden önce kontrol ediliyor.</li>
+              <li class="en">Point-cloud scenes and pick sequences for the awkward cases: a full bin, a loose heap, mixed sorting, <b>singulation</b> and <b>regrip</b>.</li>
+              <li class="tr">Zor durumlar için nokta bulutu sahneleri ve toplama dizileri: dolu kutu, dağınık yığın, karışık ayrıştırma, <b>tekilleştirme</b> ve <b>yeniden kavrama</b>.</li>
+            </ul>
+          </div>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">Blender</span><span class="chip">YOLO</span>
+            <span class="chip en">Point clouds</span><span class="chip tr">Nokta bulutu</span>
+            <span class="chip en">6-DoF pose</span><span class="chip tr">6-DoF poz</span>
+            <span class="chip en">Grasp planning</span><span class="chip tr">Kavrama planlama</span>
+            <span class="chip">FANUC</span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ══ 04 TOOLBOX ═════════════════════════════════════ -->
+    <section class="sec wrap" id="toolbox">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>04 — </span><span class="en">Toolbox</span><span class="tr">Araçlar</span></p>
+        <h2 class="en">What I reach for</h2>
+        <h2 class="tr">Elimin gittiği yer</h2>
+      </div>
+
+      <div class="tools rise">
+        <div class="toolrow">
+          <h3 class="subhead"><span class="en">Machine vision</span><span class="tr">Makine görüşü</span></h3>
+          <div class="chips">
+            <span class="chip en">Camera calibration</span><span class="chip tr">Kamera kalibrasyonu</span>
+            <span class="chip">ChArUco / ArUco</span>
+            <span class="chip">SolvePnP (IPPE)</span>
+            <span class="chip en">Pose estimation</span><span class="chip tr">Poz kestirimi</span>
+            <span class="chip en">Feature detection</span><span class="chip tr">Öznitelik tespiti</span>
+            <span class="chip en">Image preprocessing</span><span class="chip tr">Görüntü ön işleme</span>
+            <span class="chip">OCR</span>
+            <span class="chip en">Defect detection</span><span class="chip tr">Hata tespiti</span>
+            <span class="chip en">Phase correlation</span><span class="chip tr">Faz korelasyonu</span>
+            <span class="chip en">6-DoF pose</span><span class="chip tr">6-DoF poz</span>
+            <span class="chip en">Point clouds</span><span class="chip tr">Nokta bulutu</span>
+            <span class="chip en">Synthetic data (LINEMOD)</span><span class="chip tr">Sentetik veri (LINEMOD)</span>
+            <span class="chip">YOLO</span>
+          </div>
+        </div>
+        <div class="toolrow">
+          <h3 class="subhead"><span class="en">Languages &amp; tools</span><span class="tr">Diller &amp; araçlar</span></h3>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">C# / .NET</span><span class="chip">C++</span>
+            <span class="chip">GDScript</span><span class="chip">OpenCV</span><span class="chip">NumPy</span>
+            <span class="chip">PyQt5</span><span class="chip">Blender</span>
+            <span class="chip">Visual Studio</span><span class="chip">Git</span><span class="chip">Docker</span>
+            <span class="chip">PyInstaller</span><span class="chip">SQLite</span>
+          </div>
+        </div>
+        <div class="toolrow">
+          <h3 class="subhead"><span class="en">Robotics</span><span class="tr">Robotik</span></h3>
+          <div class="chips">
+            <span class="chip en">FANUC programming</span><span class="chip tr">FANUC programlama</span>
+            <span class="chip en">AMR calibration</span><span class="chip tr">OMR kalibrasyonu</span>
+            <span class="chip en">Approach-offset workflows</span><span class="chip tr">Yanaşma ofset akışları</span>
+            <span class="chip en">Grasp &amp; bin-pick planning</span><span class="chip tr">Kavrama &amp; kutu toplama planlama</span>
+            <span class="chip">FANUC XYZWPR</span>
+            <span class="chip">ROS 2</span><span class="chip">Nav2</span><span class="chip">SLAM</span>
+          </div>
+        </div>
+        <div class="toolrow">
+          <h3 class="subhead"><span class="en">Industrial integration</span><span class="tr">Endüstriyel entegrasyon</span></h3>
+          <div class="chips">
+            <span class="chip">OPC UA</span><span class="chip">MQTT</span><span class="chip">TCP/IP</span>
+            <span class="chip en">FANUC &amp; Brother protocols</span><span class="chip tr">FANUC &amp; Brother protokolleri</span>
+            <span class="chip en">PLC &amp; station controllers</span><span class="chip tr">PLC &amp; istasyon kontrolcüleri</span>
+            <span class="chip en">GigE industrial cameras</span><span class="chip tr">GigE endüstriyel kameralar</span>
+          </div>
+        </div>
+        <div class="toolrow">
+          <h3 class="subhead"><span class="en">Engineering</span><span class="tr">Mühendislik</span></h3>
+          <div class="chips">
+            <span class="chip en">Mechanical design fundamentals</span><span class="chip tr">Makine tasarımı temelleri</span>
+            <span class="chip en">CNC processes</span><span class="chip tr">CNC prosesleri</span>
+            <span class="chip en">Manufacturing automation</span><span class="chip tr">Üretim otomasyonu</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 05 BACKGROUND ══════════════════════════════════ -->
+    <section class="sec wrap" id="background">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>05 — </span><span class="en">Background</span><span class="tr">Geçmiş</span></p>
+        <h2 class="en">How I got here</h2>
+        <h2 class="tr">Buraya nasıl geldim</h2>
+      </div>
+
+      <div class="bglist rise">
+        <div class="bgrow">
+          <span class="when">2022 → <span class="en">present</span><span class="tr">bugün</span></span>
+          <span>
+            <span class="what en">R&amp;D Engineer</span><span class="what tr">Ar-Ge Mühendisi</span><br>
+            <span class="where">CNC İleri Teknoloji — Çatalca, İstanbul</span>
+          </span>
+        </div>
+        <div class="bgrow">
+          <span class="when">2017 → 2022</span>
+          <span>
+            <span class="what en">B.Sc. Mechanical Engineering</span><span class="what tr">Makine Mühendisliği Lisans</span><br>
+            <span class="where en">Istanbul University</span><span class="where tr">İstanbul Üniversitesi</span>
+          </span>
+        </div>
+        <div class="bgrow">
+          <span class="when en">Languages</span><span class="when tr">Diller</span>
+          <span>
+            <span class="where en">Turkish — native &nbsp;·&nbsp; English — professional working proficiency</span>
+            <span class="where tr">Türkçe — anadil &nbsp;·&nbsp; İngilizce — profesyonel çalışma yeterliliği</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 06 CONTACT ═════════════════════════════════════ -->
+    <section class="sec wrap" id="contact">
+      <div class="sec-head rise">
+        <p class="eyebrow"><span>06 — </span><span class="en">Contact</span><span class="tr">İletişim</span></p>
+      </div>
+
+      <div class="contact rise">
+        <p class="contact-line en">Open to conversations about machine vision, robot integration, and the software that sits between them.</p>
+        <p class="contact-line tr">Makine görüşü, robot entegrasyonu ve ikisinin arasındaki yazılım üzerine konuşmaya açığım.</p>
+
+        <div class="contact-grid">
+          <div class="crow">
+            <span class="k"><span class="en">Email</span><span class="tr">E-posta</span></span>
+            <a href="mailto:ilter.gokberk@gmail.com">ilter.gokberk@gmail.com</a>
+          </div>
+          <div class="crow">
+            <span class="k">LinkedIn</span>
+            <a href="https://www.linkedin.com/in/ilterstellar" target="_blank" rel="noopener">linkedin.com/in/ilterstellar</a>
+          </div>
+          <div class="crow">
+            <span class="k">GitHub</span>
+            <a href="https://github.com/trakyalilter" target="_blank" rel="noopener">github.com/trakyalilter</a>
+          </div>
+          <div class="crow">
+            <span class="k"><span class="en">Based in</span><span class="tr">Konum</span></span>
+            <span class="v">Çatalca, İstanbul, <span class="en">Turkey</span><span class="tr">Türkiye</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot wrap">
+      <span class="dot"></span>
+      <span>İlter Gökberk Özel</span>
+      <span class="en">Machine vision &amp; robotics</span>
+      <span class="tr">Makine görüşü &amp; robotik</span>
+      <span>Çatalca · İstanbul</span>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── language ─────────────────────────────────────────── */
+  var page = document.getElementById('page');
+  var btns = Array.prototype.slice.call(document.querySelectorAll('.langtog button'));
+
+  function setLang(l){
+    page.setAttribute('data-lang', l);
+    document.documentElement.lang = l;
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.set === l)); });
+    try { localStorage.setItem('igo.lang', l); } catch(e){}
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ setLang(b.dataset.set); }); });
+  try {
+    var saved = localStorage.getItem('igo.lang');
+    if (saved === 'tr' || saved === 'en') setLang(saved);
+    else document.documentElement.lang = 'en';
+  } catch(e){ document.documentElement.lang = 'en'; }
+
+  /* ── reveal on scroll ─────────────────────────────────── */
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rises = Array.prototype.slice.call(document.querySelectorAll('.rise'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    rises.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    rises.forEach(function(el){ io.observe(el); });
+  }
+
+  /* ── rail active state ────────────────────────────────── */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function syncRail(){
+    var best = -1, bestTop = -Infinity, probe = window.innerHeight * 0.34;
+    secs.forEach(function(s, i){
+      if (!s) return;
+      var t = s.getBoundingClientRect().top;
+      if (t <= probe && t > bestTop){ bestTop = t; best = i; }
+    });
+    links.forEach(function(a, i){
+      var on = (i === best);
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){ syncRail(); ticking = false; });
+  }, { passive: true });
+  syncRail();
+
+  /* ── calibration board ────────────────────────────────── */
+  var cv = document.getElementById('board');
+  var ctx = cv.getContext('2d');
+  var COLS = 8, ROWS = 6;
+
+  // deterministic 4x4 marker bit patterns
+  var BITS = [
+    0xA53C, 0x6D91, 0xC42B, 0x39E6, 0x8B47, 0x52D8,
+    0xE619, 0x7A83, 0x2FC5, 0x9364, 0x4EB2, 0xD10F,
+    0x71A9, 0xB6C3, 0x1D5E, 0xC80B, 0x3E72, 0x95D4
+  ];
+
+  var rootStyle = getComputedStyle(document.documentElement);
+  var cache = {}, cacheKey = '';
+  function palette(){
+    var k = rootStyle.getPropertyValue('--board-dark') + rootStyle.getPropertyValue('--ink');
+    if (k !== cacheKey){
+      cacheKey = k;
+      ['--board-dark','--board-light','--scope-grid','--accent-mark','--data-mark',
+       '--ink-3','--ax-x','--ax-y','--ax-z','--scope-bg'].forEach(function(n){
+        cache[n] = rootStyle.getPropertyValue(n).trim();
+      });
+    }
+    return cache;
+  }
+
+  function homography(q){
+    var x0=q[0][0], y0=q[0][1], x1=q[1][0], y1=q[1][1],
+        x2=q[2][0], y2=q[2][1], x3=q[3][0], y3=q[3][1];
+    var dx1=x1-x2, dx2=x3-x2, sx=x0-x1+x2-x3;
+    var dy1=y1-y2, dy2=y3-y2, sy=y0-y1+y2-y3;
+    var den=dx1*dy2-dx2*dy1;
+    var g=(sx*dy2-dx2*sy)/den, h=(dx1*sy-sx*dy1)/den;
+    return { a:x1-x0+g*x1, b:x3-x0+h*x3, c:x0, d:y1-y0+g*y1, e:y3-y0+h*y3, f:y0, g:g, h:h };
+  }
+  function P(H,u,v){
+    var w = H.g*u + H.h*v + 1;
+    return [ (H.a*u + H.b*v + H.c)/w, (H.d*u + H.e*v + H.f)/w ];
+  }
+  function quadPath(pts){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i=1;i<pts.length;i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+
+  var W = 0, Hh = 0, dpr = 1;
+
+  function resize(){
+    var host = cv.parentElement;
+    var r = host.getBoundingClientRect();
+    if (!r.width) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; Hh = r.width * 0.75;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(Hh * dpr);
+    cv.style.height = Hh + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw(el){
+    if (reduce) el = 8;
+    var C = palette();
+    ctx.clearRect(0, 0, W, Hh);
+
+    /* viewport grid + reticle */
+    ctx.strokeStyle = C['--scope-grid'];
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = .85;
+    var step = W / 12;
+    ctx.beginPath();
+    for (var gx = step; gx < W; gx += step){ ctx.moveTo(Math.round(gx)+.5, 0); ctx.lineTo(Math.round(gx)+.5, Hh); }
+    for (var gy = step; gy < Hh; gy += step){ ctx.moveTo(0, Math.round(gy)+.5); ctx.lineTo(W, Math.round(gy)+.5); }
+    ctx.stroke();
+    // centre crosshair
+    var mx = Math.round(W/2)+.5, my = Math.round(Hh/2)+.5, ch = W*0.035;
+    ctx.beginPath();
+    ctx.moveTo(mx-ch, my); ctx.lineTo(mx+ch, my);
+    ctx.moveTo(mx, my-ch); ctx.lineTo(mx, my+ch);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    /* board quad — a plate lying on a table, seen from above and to one side */
+    var sway  = reduce ? 0 : Math.sin(el * 0.30);
+    var sway2 = reduce ? 0 : Math.sin(el * 0.21 + 2.1);
+    var cx = W * 0.52, cy = Hh * 0.555;
+    var bw = W * 0.80, bh = Hh * 0.66;
+    var far = 0.68 + sway * 0.045;          // far edge is shorter
+    var yaw = sway2 * 0.055;                 // slight lateral shift of the far edge
+
+    var quad = [
+      [cx - bw*0.5*far + bw*yaw, cy - bh*0.50 + sway*Hh*0.012],
+      [cx + bw*0.5*far + bw*yaw, cy - bh*0.50 - sway*Hh*0.012],
+      [cx + bw*0.5,              cy + bh*0.50 - sway*Hh*0.018],
+      [cx - bw*0.5,              cy + bh*0.50 + sway*Hh*0.018]
+    ];
+    var H = homography(quad);
+
+    // plate + soft edge
+    quadPath(quad);
+    ctx.fillStyle = C['--board-light'];
+    ctx.fill();
+    ctx.strokeStyle = C['--ink-3'];
+    ctx.globalAlpha = .35;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // squares + ArUco markers
+    var markerIdx = 0;
+    for (var j = 0; j < ROWS; j++){
+      for (var i = 0; i < COLS; i++){
+        var u0=i/COLS, u1=(i+1)/COLS, v0=j/ROWS, v1=(j+1)/ROWS;
+        if ((i + j) % 2 === 0){
+          quadPath([P(H,u0,v0), P(H,u1,v0), P(H,u1,v1), P(H,u0,v1)]);
+          ctx.fillStyle = C['--board-dark'];
+          ctx.fill();
+        } else {
+          var bits = BITS[markerIdx % BITS.length]; markerIdx++;
+          var pad = 0.15;
+          var mu0=u0+(u1-u0)*pad, mu1=u1-(u1-u0)*pad;
+          var mv0=v0+(v1-v0)*pad, mv1=v1-(v1-v0)*pad;
+          quadPath([P(H,mu0,mv0), P(H,mu1,mv0), P(H,mu1,mv1), P(H,mu0,mv1)]);
+          ctx.fillStyle = C['--board-dark'];
+          ctx.fill();
+          for (var by = 0; by < 4; by++){
+            for (var bx = 0; bx < 4; bx++){
+              if (!((bits >> (by*4 + bx)) & 1)) continue;
+              var iu = 0.18 + bx*0.16, iv = 0.18 + by*0.16;
+              var bu0 = mu0 + (mu1-mu0)*iu, bu1 = mu0 + (mu1-mu0)*(iu+0.16);
+              var bv0 = mv0 + (mv1-mv0)*iv, bv1 = mv0 + (mv1-mv0)*(iv+0.16);
+              quadPath([P(H,bu0,bv0), P(H,bu1,bv0), P(H,bu1,bv1), P(H,bu0,bv1)]);
+              ctx.fillStyle = C['--board-light'];
+              ctx.fill();
+            }
+          }
+        }
+      }
+    }
+
+    /* detected interior corners */
+    var idx = 0;
+    for (var jj = 1; jj < ROWS; jj++){
+      for (var ii = 1; ii < COLS; ii++){
+        var appear = 0.5 + idx * 0.022; idx++;
+        var k = (el - appear) / 0.36;
+        if (k <= 0) continue;
+        if (k > 1) k = 1;
+        var pt = P(H, ii/COLS, jj/ROWS);
+        var ease = 1 - Math.pow(1 - k, 3);
+        ctx.globalAlpha = ease;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 3.6 + (1-ease)*8, 0, Math.PI*2);
+        ctx.strokeStyle = C['--data-mark'];
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 1.6, 0, Math.PI*2);
+        ctx.fillStyle = C['--data-mark'];
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    /* pose axis triad, anchored at the near-left board corner */
+    var ak = (el - 1.75) / 0.8;
+    if (ak > 0){
+      if (ak > 1) ak = 1;
+      var ke = 1 - Math.pow(1 - ak, 3);
+      var o    = P(H, 0, 1);
+      var xEnd = P(H, 0.40, 1);
+      var yEnd = P(H, 0, 0.42);
+      var len  = Math.hypot(xEnd[0]-o[0], xEnd[1]-o[1]);
+      var zEnd = [o[0] - len*0.10, o[1] - len*0.66];
+
+      function arrow(to, color, label){
+        var ex = o[0] + (to[0]-o[0])*ke, ey = o[1] + (to[1]-o[1])*ke;
+        var an = Math.atan2(ey-o[1], ex-o[0]);
+        // halo so the axis reads over black squares and light plate alike
+        ctx.strokeStyle = C['--scope-bg'];
+        ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.globalAlpha = .8;
+        ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - 10*Math.cos(an-0.40), ey - 10*Math.sin(an-0.40));
+        ctx.lineTo(ex - 10*Math.cos(an+0.40), ey - 10*Math.sin(an+0.40));
+        ctx.closePath(); ctx.fill();
+        if (ke > 0.8){
+          ctx.globalAlpha = (ke-0.8)/0.2;
+          ctx.font = '500 12px "IBM Plex Mono", ui-monospace, monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          var lx = ex + 13*Math.cos(an), ly = ey + 13*Math.sin(an);
+          ctx.fillStyle = C['--scope-bg'];
+          ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = color;
+          ctx.fillText(label, lx, ly + 0.5);
+          ctx.globalAlpha = 1;
+        }
+      }
+      arrow(zEnd, C['--ax-z'], 'Z');
+      arrow(yEnd, C['--ax-y'], 'Y');
+      arrow(xEnd, C['--ax-x'], 'X');
+
+      ctx.beginPath();
+      ctx.arc(o[0], o[1], 3.6, 0, Math.PI*2);
+      ctx.fillStyle = C['--accent-mark'];
+      ctx.fill();
+    }
+  }
+
+  /* ── frame clock: only runs while it is worth running ── */
+  var elapsed = 0, lastTs = null, rafId = 0, onScreen = true;
+  var SETTLED = 8;
+
+  function animating(){ return !reduce && onScreen && !document.hidden && W > 0; }
+  function schedule(){ if (!rafId) rafId = requestAnimationFrame(frame); }
+  function frame(ts){
+    rafId = 0;
+    if (lastTs === null) lastTs = ts;
+    var dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (dt > 0.05) dt = 0.05;          // never fast-forward after a pause
+    elapsed += dt;
+    draw(elapsed);
+    if (animating()) schedule();
+  }
+  function kick(){
+    lastTs = null;
+    if (animating()) schedule();
+    else if (W > 0){ if (reduce) elapsed = SETTLED; draw(elapsed); }
+  }
+  function stop(){ if (rafId){ cancelAnimationFrame(rafId); rafId = 0; } lastTs = null; }
+
+  if (window.IntersectionObserver){
+    new IntersectionObserver(function(es){
+      onScreen = es[0].isIntersecting;
+      if (onScreen) kick(); else stop();
+    }, { threshold: 0 }).observe(cv);
+  }
+  document.addEventListener('visibilitychange', function(){ if (document.hidden) stop(); else kick(); });
+
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){ resize(); kick(); }).observe(cv.parentElement);
+  } else {
+    window.addEventListener('resize', function(){ resize(); kick(); });
+  }
+  // repaint a paused canvas when the theme flips underneath it
+  try {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', kick);
+  } catch(e){}
+  new MutationObserver(kick).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+
+  resize();
+  kick();
+})();
+</script>
+
+</body>
+</html>
