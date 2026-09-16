@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics</title>
-<meta name="description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta name="description" content="Camera calibration, pose estimation, node-based vision software and operator HMIs for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
 <meta name="author" content="İlter Gökberk Özel">
 <link rel="canonical" href="https://trakyalilter.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%230D1012'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%23E3A448'/%3E%3Crect x='17' y='17' width='9' height='9' fill='%23E3A448'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%235FA6C0'/%3E%3C/svg%3E">
@@ -13,15 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://trakyalilter.github.io/">
 <meta property="og:title" content="İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics">
-<meta property="og:description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta property="og:description" content="Camera calibration, pose estimation, node-based vision software and operator HMIs for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
 <meta property="og:image" content="https://trakyalilter.github.io/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="İlter Gökberk Özel — R&D Engineer, Machine Vision & Robotics">
-<meta name="twitter:description" content="Camera calibration, pose estimation and operator software for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
+<meta name="twitter:description" content="Camera calibration, pose estimation, node-based vision software and operator HMIs for CNC lines and autonomous mobile robots — Python, OpenCV, C#/.NET. Istanbul, Turkey.">
 <meta name="twitter:image" content="https://trakyalilter.github.io/og.png">
-
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -430,10 +429,11 @@ p{margin:0}
 .minispec div{
   display:grid;gap:2px 14px;font-size:14px;color:var(--ink-2);line-height:1.45;min-width:0;
 }
-@media (min-width:420px){.minispec div{grid-template-columns:66px 1fr;align-items:baseline}}
+@media (min-width:420px){.minispec div{grid-template-columns:84px 1fr;align-items:baseline}}
 .minispec b{
-  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.15em;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.13em;
   text-transform:uppercase;color:var(--ink-3);font-weight:400;
+  overflow-wrap:anywhere;min-width:0;
 }
 .sec-note{
   font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;
@@ -618,6 +618,45 @@ p{margin:0}
       </div>
 
       <div class="cards">
+
+        <article class="card wide rise">
+          <div class="card-top">
+            <span class="card-kind"><span class="en">Platform — vision software</span><span class="tr">Platform — görüntü işleme yazılımı</span></span>
+          </div>
+          <h3 class="en">Vision pipeline editor</h3>
+          <h3 class="tr">Görüntü işleme akış editörü</h3>
+          <div class="card-body">
+            <div class="card-col">
+              <p class="card-lede en">A node-based editor for building machine-vision inspections without writing code. Drag cameras, ROIs, filters, metrology and decision nodes onto a canvas and wire them up — the graph <i>is</i> the program. <b>143 node types</b> across 48 modules, from ChArUco calibration and pattern search to YOLO inference, SPC and PLC I/O.</p>
+              <p class="card-lede tr">Kod yazmadan makine görüşü muayenesi kurmak için node tabanlı bir editör. Kamera, ROI, filtre, metroloji ve karar node'larını tuvale sürükleyip bağlıyorsun — grafiğin kendisi <i>program oluyor</i>. 48 modülde <b>143 node tipi</b>: ChArUco kalibrasyonundan desen aramaya, YOLO çıkarımından SPC ve PLC G/Ç'ye kadar.</p>
+              <div class="minispec">
+                <div><b><span class="en">Structure</span><span class="tr">Mimari</span></b><span class="en">Hexagonal — core entities and ports, adapters at the edges</span><span class="tr">Hexagonal — çekirdekte varlıklar ve portlar, kenarlarda adaptörler</span></div>
+                <div><b><span class="en">Engine</span><span class="tr">Motor</span></b><span class="en">Typed graph with validation, branching, verdicts and a sandboxed expression evaluator</span><span class="tr">Doğrulamalı tipli grafik: dallanma, karar üretimi ve kum havuzlu ifade değerlendirici</span></div>
+                <div><b><span class="en">Tested</span><span class="tr">Test</span></b><span class="en">62 pytest suites, GitHub Actions CI</span><span class="tr">62 pytest dosyası, GitHub Actions CI</span></div>
+              </div>
+            </div>
+            <ul>
+              <li class="en">The same graph runs <b>two ways</b> — locally in a worker process, or posted to a headless container. No edits, one keyboard shortcut.</li>
+              <li class="tr">Aynı grafik <b>iki şekilde</b> çalışıyor — yerelde bir worker sürecinde ya da başsız bir konteynere gönderilerek. Hiçbir değişiklik yok, tek kısayol.</li>
+              <li class="en">Ships as a <b>Docker service</b> (FastAPI): the client POSTs an image and gets the processed image plus measurements back. C#, LabVIEW, a browser or a PLC's HTTP block — nothing to install on the client side.</li>
+              <li class="tr"><b>Docker servisi</b> olarak da dağıtılıyor (FastAPI): istemci bir görüntü POST ediyor, işlenmiş görüntü ve ölçümler geri dönüyor. C#, LabVIEW, tarayıcı ya da PLC'nin HTTP bloğu — istemci tarafına hiçbir şey kurulmuyor.</li>
+              <li class="en">PLC-write nodes are <b>forced into dry-run</b> inside the container, so a recipe posted over HTTP can never actuate a machine.</li>
+              <li class="tr">Konteyner içinde PLC yazma node'ları <b>zorunlu kuru çalışmaya</b> alınıyor; HTTP üzerinden gönderilen bir reçete hiçbir makineyi tetikleyemiyor.</li>
+              <li class="en">A recipe is <b>exactly what the editor saved</b> — about a kilobyte of JSON, mounted at runtime. A new inspection is a drawing, not a release.</li>
+              <li class="tr">Reçete, <b>editörün kaydettiği şeyin ta kendisi</b> — yaklaşık bir kilobaytlık JSON, çalışma anında bağlanıyor. Yeni bir muayene bir çizim, sürüm değil.</li>
+              <li class="en">Heavy optional dependencies — torch, ultralytics, OPC UA — are <b>deferred imports</b>, so the image-processing service never pays for them.</li>
+              <li class="tr">Ağır opsiyonel bağımlılıklar — torch, ultralytics, OPC UA — <b>ertelenmiş import</b>; görüntü işleme servisi onların bedelini hiç ödemiyor.</li>
+              <li class="en">Audited feature by feature against the commercial system it would replace: <b>97 behaviours inventoried</b>, every gap ranked by what actually blocks deployment — my own bugs named first.</li>
+              <li class="tr">Yerini alacağı ticari sisteme karşı özellik özellik denetlendi: <b>97 davranış envanteri</b>, her boşluk sahaya çıkmayı gerçekten engelleyip engellemediğine göre sıralandı — önce kendi hatalarım yazıldı.</li>
+            </ul>
+          </div>
+          <div class="chips">
+            <span class="chip">Python</span><span class="chip">PyQt5</span><span class="chip">OpenCV</span>
+            <span class="chip">NumPy</span><span class="chip">FastAPI</span><span class="chip">Docker</span>
+            <span class="chip">YOLO / ONNX</span><span class="chip">OPC UA</span><span class="chip">Modbus</span>
+            <span class="chip">MQTT</span><span class="chip">pytest</span>
+          </div>
+        </article>
 
         <article class="card wide rise">
           <div class="card-top">
@@ -915,6 +954,7 @@ p{margin:0}
             <span class="chip">GDScript</span><span class="chip">OpenCV</span><span class="chip">NumPy</span>
             <span class="chip">PyQt5</span><span class="chip">Blender</span>
             <span class="chip">Visual Studio</span><span class="chip">Git</span><span class="chip">Docker</span>
+            <span class="chip">FastAPI</span><span class="chip">pytest</span>
             <span class="chip">PyInstaller</span><span class="chip">SQLite</span>
           </div>
         </div>
@@ -932,10 +972,11 @@ p{margin:0}
         <div class="toolrow">
           <h3 class="subhead"><span class="en">Industrial integration</span><span class="tr">Endüstriyel entegrasyon</span></h3>
           <div class="chips">
-            <span class="chip">OPC UA</span><span class="chip">MQTT</span><span class="chip">TCP/IP</span>
+            <span class="chip">OPC UA</span><span class="chip">MQTT</span><span class="chip">Modbus</span><span class="chip">TCP/IP</span>
             <span class="chip en">FANUC &amp; Brother protocols</span><span class="chip tr">FANUC &amp; Brother protokolleri</span>
             <span class="chip en">PLC &amp; station controllers</span><span class="chip tr">PLC &amp; istasyon kontrolcüleri</span>
             <span class="chip en">GigE industrial cameras</span><span class="chip tr">GigE endüstriyel kameralar</span>
+            <span class="chip en">SPC &amp; Cpk</span><span class="chip tr">SPC &amp; Cpk</span>
           </div>
         </div>
         <div class="toolrow">
